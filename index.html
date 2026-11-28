@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>K1ng Sp1k3y's Void</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="./style.css" rel="stylesheet"/>
+<script src="https://js.puter.com/v2/"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/"
+  }
+}
+</script>
+
+<meta content="K1ng Sp1k3y's Void — modular OSINT/CSINT workspace with Spikey AI, Nebula, dashboard and authorized public-account presence checks." name="description"/></head>
+<body>
+<!-- Puter setup banner (shown when opened as file:// or Puter not ready) -->
+<div class="void-setup-banner" id="voidSetupBanner" role="status">
+<div style="flex:1;min-width:0;">
+<strong>Spikey AI needs a real website origin</strong><br/>
+            Puter.js needs a normal localhost origin. Run the included Void launcher, then click <b>Open via localhost</b> to continue.
+            <div class="banner-actions">
+<button class="spikey-close-btn" id="voidBannerConnectBtn" type="button">Connect Puter</button>
+<button class="spikey-close-btn" id="voidBannerDismissBtn" type="button">Dismiss</button>
+</div>
+</div>
+</div>
+<div aria-live="polite" class="void-toast" id="voidToast" role="status"></div>
+<!-- Left-edge hover trigger zone -->
+<div aria-hidden="true" class="left-hover-zone" id="leftHoverZone"></div>
+<!-- Liquid Glass Purple UI Sidebar -->
+<aside class="liquid-sidebar" id="liquidSidebar">
+<div class="sidebar-header">
+<div class="orb-badge"></div>
+<div>
+<h1 class="sidebar-title">K1ng Sp1k3y's Void</h1>
+<p class="sidebar-subtitle">Violet Singularity · v2</p>
+</div>
+</div>
+<nav class="nav-list">
+<button class="nav-item active" id="navHomeBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path>
+</svg>
+<div class="nav-text-wrap">
+<span>Home</span>
+</div>
+</button>
+<button aria-label="Open Dashboard" class="nav-item" id="navDashboardBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<rect height="8" rx="2" width="8" x="3" y="3"></rect>
+<rect height="5" rx="1.5" width="8" x="13" y="3"></rect>
+<rect height="11" rx="2" width="8" x="13" y="10"></rect>
+<rect height="8" rx="2" width="8" x="3" y="13"></rect>
+</svg>
+<div class="nav-text-wrap">
+<span>Dashboard</span>
+<span class="nav-sub">Security command center</span>
+</div>
+</button>
+<button class="nav-item" id="navSpikeyBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path>
+</svg>
+<div class="nav-text-wrap">
+<span>Spikey AI</span>
+<span class="nav-sub">Powered by Puter.js</span>
+</div>
+</button>
+<button class="nav-item" id="navDdgBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<circle cx="11" cy="11" r="7"></circle>
+<line x1="20" x2="16.2" y1="20" y2="16.2"></line>
+</svg>
+<div class="nav-text-wrap">
+<span>CSINT</span>
+<span class="nav-sub">DNS · CT · CVE · web intel</span>
+</div>
+</button>
+<button class="nav-item" id="navSnowflakeBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"></path>
+</svg>
+<div class="nav-text-wrap">
+<span>Snowflake</span>
+<span class="nav-sub">Discord ID decode</span>
+</div>
+</button>
+<button class="nav-item" id="navEmailBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<rect height="14" rx="2" width="18" x="3" y="5"></rect>
+<polyline points="3 7 12 13 21 7"></polyline>
+</svg>
+<div class="nav-text-wrap">
+<span>Email Verifier</span>
+<span class="nav-sub">Syntax &amp; DNS MX check</span>
+</div>
+</button>
+<button aria-label="Open Public Presence Finder" class="nav-item" id="navEmailFinderBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<circle cx="10.8" cy="10.8" r="7.2"></circle>
+<path d="m16.2 16.2 5 5M7.5 10.8h6.6M10.8 7.5v6.6"></path>
+</svg>
+<div class="nav-text-wrap">
+<span>Public Presence Finder</span>
+<span class="nav-sub">Public profiles &amp; published emails</span>
+</div>
+</button>
+<button class="nav-item" id="navTracerBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<line x1="12" x2="12" y1="3" y2="7"></line>
+<line x1="12" x2="12" y1="17" y2="21"></line>
+<line x1="3" x2="7" y1="12" y2="12"></line>
+<line x1="17" x2="21" y1="12" y2="12"></line>
+<circle cx="12" cy="12" r="2"></circle>
+</svg>
+<div class="nav-text-wrap">
+<span>Email IP Tracer</span>
+<span class="nav-sub">Header hops &amp; GeoIP</span>
+</div>
+</button>
+<button class="nav-item" id="navIpIntelBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="2" x2="22" y1="12" y2="12"></line>
+<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+</svg>
+<div class="nav-text-wrap">
+<span>IP Intel &amp; Geo</span>
+<span class="nav-sub">Full IP, ASN, PTR &amp; VPN</span>
+</div>
+</button>
+<button class="nav-item" id="navOsintBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+<circle cx="12" cy="7" r="4"></circle>
+</svg>
+<div class="nav-text-wrap">
+<span>Public Profile OSINT</span>
+<span class="nav-sub">Public platforms &amp; APIs</span>
+</div>
+</button>
+</nav>
+<div class="sidebar-footer">
+<button class="nav-item" id="navSettingsBtn" type="button">
+<svg class="nav-icon" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="3"></circle>
+<path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path>
+</svg>
+<div class="nav-text-wrap">
+<span>Settings</span>
+<span class="nav-sub">Themes &amp; look</span>
+</div>
+</button>
+<a class="puter-credit" href="https://developer.puter.com" rel="noopener noreferrer" target="_blank">Powered by Puter</a>
+</div>
+</aside>
+<!-- Security Command Center Dashboard -->
+<section aria-label="Dashboard" class="dashboard-overlay" id="dashboardOverlay">
+<div class="dashboard-shell">
+<header class="dashboard-topbar">
+<div class="dashboard-brand">
+<div class="orb-badge"></div>
+<div class="dashboard-brand-copy">
+<p class="dashboard-eyebrow">K1NG SP1K3Y'S VOID · SECURITY WORKSPACE</p>
+<h2 class="dashboard-title">Dashboard</h2>
+<p class="dashboard-subtitle">A unified view of network status, domain intelligence, audits, vulnerabilities and investigations.</p>
+</div>
+</div>
+<div class="dashboard-top-actions">
+<span class="dashboard-live-pill"><span class="dashboard-live-dot"></span><span id="dashLiveLabel">Checking connection…</span></span>
+<button class="dashboard-btn" id="dashRefreshBtn" type="button">↻ Refresh</button>
+<button class="spikey-close-btn" id="dashCloseBtn" type="button">Back to Void</button>
+</div>
+</header>
+<main class="dashboard-content">
+<div class="dashboard-metrics">
+<div class="dashboard-metric"><div class="dashboard-metric-label">Saved investigations</div><div class="dashboard-metric-value" id="dashMetricInvestigations">0</div><div class="dashboard-metric-note">Stored in this browser</div></div>
+<div class="dashboard-metric"><div class="dashboard-metric-label">Reports available</div><div class="dashboard-metric-value" id="dashMetricReports">0</div><div class="dashboard-metric-note">Saved + current results</div></div>
+<div class="dashboard-metric"><div class="dashboard-metric-label">Domains inspected</div><div class="dashboard-metric-value" id="dashMetricDomains">0</div><div class="dashboard-metric-note">Dashboard domain checks</div></div>
+<div class="dashboard-metric"><div class="dashboard-metric-label">Audit checks</div><div class="dashboard-metric-value" id="dashMetricAudits">0</div><div class="dashboard-metric-note">Passive browser-based checks</div></div>
+</div>
+<div class="dashboard-grid">
+<section class="dashboard-card span-4">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">🔮 Live network overview</h3><p class="dashboard-card-desc">Browser connectivity and current workspace activity.</p></div><div class="dashboard-card-icon">◉</div></div>
+<div class="dashboard-status-line"><span>Internet status</span><span class="dashboard-tag" id="dashNetworkStatus">Checking</span></div>
+<div class="dashboard-status-line"><span>Connection type</span><span class="dashboard-tag" id="dashNetworkType">Unavailable</span></div>
+<div class="dashboard-status-line"><span>Last refreshed</span><span class="dashboard-tag" id="dashNetworkUpdated">—</span></div>
+<div class="dashboard-stat-row"><div class="dashboard-stat"><b id="dashNetReports">0</b><span>Reports</span></div><div class="dashboard-stat"><b id="dashNetDomains">0</b><span>Domains</span></div><div class="dashboard-stat"><b id="dashNetAudits">0</b><span>Audits</span></div></div>
+</section>
+<section class="dashboard-card span-4">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">🌐 Domain intelligence</h3><p class="dashboard-card-desc">Public DNS + Certificate Transparency (crt.sh) subdomain discovery for domains you own or are authorized to assess.</p></div><div class="dashboard-card-icon">⌘</div></div>
+<div class="dashboard-input-row"><input autocomplete="off" class="dashboard-input" id="dashDomainInput" placeholder="example.com" spellcheck="false" type="text"/><button class="dashboard-btn primary" id="dashInspectDomainBtn" type="button">Inspect</button></div>
+<div aria-live="polite" class="dashboard-output" id="dashDomainOutput"></div>
+<div class="dashboard-btn-row"><button class="dashboard-btn" disabled="" id="dashDomainIpIntelBtn" type="button">Open IP Intel ↗</button><button class="dashboard-btn" disabled="" id="dashDomainExportBtn" type="button">Export DNS</button></div>
+</section>
+<section class="dashboard-card span-4">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">🛡️ Security audit status</h3><p class="dashboard-card-desc">Passive HTTPS, DNS policy and browser-visible header checks.</p></div><div class="dashboard-card-icon">✓</div></div>
+<div class="dashboard-status-line"><span>Latest audit</span><span class="dashboard-tag warn" id="dashAuditBadge">Not run</span></div>
+<div class="dashboard-output" id="dashAuditSummary">No audit has been run in this dashboard session.</div>
+<div class="dashboard-btn-row"><button class="dashboard-btn primary" id="dashRunAuditBtn" type="button">Run passive audit</button></div>
+</section>
+<section class="dashboard-card span-5">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">🧬 Vulnerability intelligence</h3><p class="dashboard-card-desc">Search the NIST National Vulnerability Database for public CVE records.</p></div><div class="dashboard-card-icon">⚠</div></div>
+<div class="dashboard-input-row"><input autocomplete="off" class="dashboard-input" id="dashCveInput" placeholder="CVE-2025-12345 or software keyword" type="text"/><button class="dashboard-btn primary" id="dashCveSearchBtn" type="button">Search</button></div>
+<div aria-live="polite" class="dashboard-output" id="dashCveOutput"></div>
+<p class="dashboard-footnote">A CVE match is not proof that an asset is vulnerable. Confirm exact product, version, configuration and vendor guidance.</p>
+</section>
+<section class="dashboard-card span-7">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">📡 Infrastructure map</h3><p class="dashboard-card-desc">A simple relationship view assembled from the public DNS lookup above.</p></div><div class="dashboard-card-icon">⌖</div></div>
+<div class="dashboard-map" id="dashInfrastructureMap">
+<svg aria-hidden="true" class="dashboard-map-lines" preserveaspectratio="none" viewbox="0 0 600 150"><path d="M100 76 C190 76 190 40 300 40 S410 76 500 76 M100 76 C190 76 190 112 300 112 S410 76 500 76" fill="none" stroke="rgba(192,132,252,.65)" stroke-dasharray="5 5" stroke-width="1.5"></path><circle cx="300" cy="76" fill="rgba(216,180,254,.9)" r="4"></circle></svg>
+<div class="dashboard-map-col"><div class="dashboard-map-node" id="dashMapDomain">Target domain<small>No domain selected</small></div></div>
+<div class="dashboard-map-col"><div class="dashboard-map-node" id="dashMapDns">Public DNS<small>Waiting for lookup</small></div><div class="dashboard-map-node" id="dashMapMail">Mail routing<small>MX not checked</small></div></div>
+<div class="dashboard-map-col"><div class="dashboard-map-node" id="dashMapAddress">Address records<small>A / AAAA pending</small></div><div class="dashboard-map-node" id="dashMapAuthority">Name servers<small>NS pending</small></div></div>
+</div>
+<div class="dashboard-btn-row"><button class="dashboard-btn" disabled="" id="dashMapIpIntelBtn" type="button">Inspect resolved host ↗</button></div>
+</section>
+<section class="dashboard-card span-4">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">🤖 Spikey AI analyst</h3><p class="dashboard-card-desc">Ask Spikey to summarize findings, distinguish facts from inferences and suggest fixes.</p></div><div class="dashboard-card-icon">✦</div></div>
+<div class="dashboard-output">Spikey can review the latest dashboard DNS, audit, CVE and existing tool reports. Only collected results are sent as context.</div>
+<div class="dashboard-btn-row"><button class="dashboard-btn primary" id="dashAskSpikeyBtn" type="button">Analyze dashboard ↗</button><button class="dashboard-btn" id="dashOpenSpikeyBtn" type="button">Open Spikey AI</button></div>
+</section>
+<section class="dashboard-card span-4">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">📁 Investigation history</h3><p class="dashboard-card-desc">Recent domain, audit and CVE actions saved locally in this browser.</p></div><div class="dashboard-card-icon">▤</div></div>
+<div class="dashboard-history-list" id="dashHistoryList"><div class="dashboard-empty">No investigations saved yet.</div></div>
+<div class="dashboard-btn-row"><button class="dashboard-btn" id="dashClearHistoryBtn" type="button">Clear history</button></div>
+</section>
+<section class="dashboard-card span-4">
+<div class="dashboard-card-head"><div><h3 class="dashboard-card-title">📊 Security reports</h3><p class="dashboard-card-desc">Combine dashboard findings with the existing Void tool reports.</p></div><div class="dashboard-card-icon">▥</div></div>
+<div class="dashboard-output" id="dashReportStatus">No reports are available yet.</div>
+<div class="dashboard-btn-row"><button class="dashboard-btn primary" id="dashExportJsonBtn" type="button">Export JSON</button><button class="dashboard-btn" id="dashExportMdBtn" type="button">Export Markdown</button></div>
+</section>
+</div>
+<p class="dashboard-footnote">Scope note: this dashboard uses passive public DNS, public CVE records and browser-permitted HTTPS checks. Browser CORS restrictions prevent reliable inspection of many third-party response headers; this page does not perform raw port scans or exploit tests.</p>
+</main>
+</div>
+</section>
+<!-- Public Email Finder: scans only addresses published on the specified site's own pages. -->
+<section aria-label="Public Email Finder" class="settings-overlay" id="emailFinderOverlay">
+<div class="settings-panel" style="width:min(820px,96vw);">
+<div class="spikey-topbar" style="border-radius:0;">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div><h2 class="spikey-topbar-title">Public Presence Finder</h2><p style="margin:3px 0 0;color:var(--text-dim);font-size:10px;">Public-profile search &amp; published contact discovery</p></div>
+<span class="spikey-topbar-badge">Public index only</span>
+</div>
+<div class="spikey-topbar-actions">
+<button class="spikey-close-btn" disabled="" id="emailFinderAskAiBtn" type="button">Ask Spikey AI</button>
+<button class="spikey-close-btn" disabled="" id="emailFinderExportJsonBtn" type="button">Export JSON</button>
+<button class="spikey-close-btn" disabled="" id="emailFinderExportMdBtn" type="button">Export MD</button>
+<button class="spikey-close-btn" id="closeEmailFinderBtn" type="button">Close</button>
+</div>
+</div>
+<div class="settings-body">
+<div class="ddg-result-card">
+<p class="ddg-result-snippet" style="margin:0;">Search public web indexes for profiles and find email addresses published on a website you own or are authorized to review. Search-engine listings are not proof of identity or account ownership. No app registration endpoints, private pages, or leaked datasets are queried.</p>
+</div>
+<div>
+<p class="settings-section-title">Website to inspect</p>
+<div class="ddg-searchbar-wrap" style="margin:0;border-radius:15px;border:1px solid var(--glass-border);">
+<input autocomplete="url" class="ddg-search-input" id="emailFinderSiteInput" placeholder="example.com or https://example.com" spellcheck="false" type="text"/>
+<button class="spikey-send" id="emailFinderScanBtn" type="button">Find Public Emails</button>
+</div>
+<div style="display:grid;grid-template-columns:1.4fr .8fr;gap:9px;margin-top:10px;">
+<div><label class="settings-section-title" for="emailFinderFragmentInput" style="display:block;margin-bottom:6px;">Known letters / fragment (optional)</label><input autocomplete="off" class="theme-search" id="emailFinderFragmentInput" maxlength="64" placeholder="e.g. alex or support" style="margin:0;" type="text"/></div>
+<div><label class="settings-section-title" for="emailFinderLengthInput" style="display:block;margin-bottom:6px;">Mailbox length (optional)</label><input class="theme-search" id="emailFinderLengthInput" max="64" min="1" placeholder="e.g. 5" step="1" style="margin:0;" type="number"/></div>
+</div>
+<label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;color:var(--text-dim);font-size:11px;line-height:1.45;">
+<input id="emailFinderAuthorizedCheck" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>I own this website or have permission to review its publicly accessible pages. Scan is limited to the entered site's own origin and a small page limit.</span>
+</label>
+</div>
+<div aria-live="polite" class="dashboard-output" id="emailFinderStatus">Ready. Enter a website and confirm authorization to begin.</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+<p class="settings-section-title" style="margin:0;">Public addresses found</p>
+<button class="spikey-close-btn" disabled="" id="emailFinderCopyBtn" type="button">Copy Addresses</button>
+</div>
+<div id="emailFinderResults" style="display:flex;flex-direction:column;gap:8px;">
+<div class="ddg-result-card"><p class="ddg-result-snippet" style="margin:0;">No scan has been run yet.</p></div>
+</div>
+<section class="ddg-result-card" style="margin-top:16px;">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+<div><h3 class="dashboard-card-title" style="font-size:15px;">🌐 Public Account &amp; Profile Search</h3><p class="ddg-result-snippet" style="margin:5px 0 0;">Search public search-engine indexes for profiles that are already visible on the web. Supports common apps plus a custom app/domain.</p></div>
+<span class="spikey-topbar-badge">No private account checks</span>
+</div>
+<div style="margin-top:14px;">
+<label class="settings-section-title" for="publicProfileQueryInput" style="display:block;margin-bottom:6px;">Name or username (not an email address)</label>
+<input autocomplete="off" class="theme-search" id="publicProfileQueryInput" maxlength="80" placeholder="e.g. your name or @yourhandle" spellcheck="false" style="margin:0;" type="text"/>
+<label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;color:var(--text-dim);font-size:11px;line-height:1.45;"><input id="publicProfileNameMatchCheck" type="checkbox" style="margin-top:2px;accent-color:var(--accent);"/><span>Search by display name and flag possible same-name results (low confidence; not proof of identity).</span></label>
+</div>
+<div style="margin-top:10px;">
+<label class="settings-section-title" for="publicProfileCustomDomainInput" style="display:block;margin-bottom:6px;">Optional app / website domain</label>
+<input autocomplete="off" class="theme-search" id="publicProfileCustomDomainInput" maxlength="120" placeholder="e.g. community.example or app.example" spellcheck="false" style="margin:0;" type="text"/>
+</div>
+<section class="ddg-result-card" style="margin-top:14px;border-color:rgba(192,132,252,.28);">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+<div><h3 class="dashboard-card-title" style="font-size:14px;">🗂 Expanded public-site directory</h3><p class="ddg-result-snippet" style="margin:5px 0 0;">Load the live Maigret directory (10,000+ public sites) to search and select profile URL patterns. Use the local full-scan panel below to check every active site rule.</p></div>
+<span class="spikey-topbar-badge">Live directory</span>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+<button class="spikey-close-btn" id="publicProfileCatalogLoadBtn" type="button">Load expanded directory</button>
+<span class="ddg-result-snippet" id="publicProfileCatalogStatus" style="align-self:center;">Not loaded · uses the built-in platform list until loaded.</span>
+</div>
+<label class="settings-section-title" for="publicProfileCatalogFilter" style="display:block;margin:12px 0 6px;">Find sites in the full directory</label>
+<input autocomplete="off" class="theme-search" id="publicProfileCatalogFilter" maxlength="80" placeholder="Search any site or category across the full directory" style="margin:0;" type="search"/>
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;">
+<button class="spikey-close-btn" disabled="" id="publicProfileAddMatchesBtn" type="button">Select matching sites (up to 10,000)</button>
+<span class="dashboard-footnote" style="align-self:center;">Search the catalog and select matching sites in bulk. The separate local scanner checks all active site rules.</span>
+</div>
+<div id="publicProfileCatalogResults" style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;margin-top:8px;">
+<div class="ddg-result-snippet">Load the directory to search 10,000+ public-site entries.</div>
+</div>
+</section>
+<section class="ddg-result-card" style="margin-top:14px;border-color:rgba(134,239,172,.34);">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+<div><h3 class="dashboard-card-title" style="font-size:14px;">⚡ Full public username scan · 13K+ site directory</h3><p class="ddg-result-snippet" style="margin:5px 0 0;">Uses the official Maigret checking engine against every active username site in its live database. This is a real local scan, not just search links.</p></div>
+<span class="spikey-topbar-badge">Local API · no API key</span>
+</div>
+<p class="dashboard-footnote" style="margin:9px 0 0;">Use only for a username you own or are explicitly authorized to audit. The scanner reports presence candidates and public profile URLs only. Profile parsing, bios, dates of birth, inferred age, account-creation dates, recursive identity discovery, login/recovery checks, and anti-bot bypass are disabled.</p>
+<div class="void-api-toolbar">
+<button class="spikey-send" disabled="" id="publicProfileFullScanBtn" type="button">Connect local scanner…</button>
+<button class="spikey-close-btn" id="publicProfileFullScanApiRefreshBtn" type="button">↻ Check API</button>
+<button class="spikey-close-btn" id="publicProfileFullScanApiDocsBtn" type="button">API docs ↗</button>
+<span class="ddg-result-snippet" id="publicProfileFullScanApiStatus">Start the Python backend with <code>python3 backend.py</code> to enable full scanning.</span>
+</div>
+<div aria-live="polite" class="dashboard-output" id="publicProfileFullScanStatus" style="margin-top:9px;">Enter one username above and confirm authorization below. The full scan runs locally on this device.</div>
+<div id="publicProfileFullScanSummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+<div id="publicProfileFullScanResults" style="display:flex;flex-direction:column;gap:7px;max-height:310px;overflow:auto;margin-top:9px;"><p class="ddg-result-snippet">No full scan has been run.</p></div>
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
+<button class="spikey-close-btn" disabled="" id="publicProfileFullScanExportBtn" type="button">Export found accounts JSON</button>
+<button class="spikey-close-btn" disabled="" id="publicProfileFullScanAskAiBtn" type="button">Ask Spikey AI about results</button>
+</div>
+</section>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;">
+<p class="settings-section-title" style="margin:0;">Choose public platforms (up to 10,000)</p><span class="dashboard-footnote" id="publicProfileSelectionCount">24 selected · maximum 10,000</span>
+<div style="display:flex;gap:7px;flex-wrap:wrap;"><button class="spikey-close-btn" id="publicProfileSelectAllBtn" type="button">Select all shown</button><button class="spikey-close-btn" id="publicProfileClearAllBtn" type="button">Clear all</button></div>
+</div>
+<div id="publicProfilePlatforms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:9px;"></div>
+<label style="display:flex;align-items:flex-start;gap:8px;margin-top:13px;color:var(--text-dim);font-size:11px;line-height:1.45;">
+<input id="publicProfileAuthorizedCheck" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>I own/control this name or username, or I have the person’s permission to review their public online presence. I will use only public, indexed pages.</span>
+</label>
+<section class="ddg-result-card" style="margin-top:14px;border-color:rgba(134,239,172,.24);">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+<div><h3 class="dashboard-card-title" style="font-size:14px;">🔗 Public website cross-link audit</h3><p class="ddg-result-snippet" style="margin:5px 0 0;">Check up to 16 public pages on a website you control or are authorized to review. Collect only profiles explicitly linked with rel="me", schema.org sameAs, or direct links to known public platforms.</p></div>
+<span class="spikey-topbar-badge">16-page same-site audit</span>
+</div>
+<label class="settings-section-title" for="publicProfileSourceUrlInput" style="display:block;margin:12px 0 6px;">Starting public profile or personal website URL</label>
+<div class="ddg-searchbar-wrap" style="margin:0;border-radius:14px;border:1px solid var(--glass-border);">
+<input autocomplete="url" class="ddg-search-input" id="publicProfileSourceUrlInput" placeholder="https://example.com/about or a public profile URL" spellcheck="false" type="url"/>
+<button class="spikey-send" id="publicProfileLinkedCheckBtn" type="button">Check linked accounts</button>
+</div>
+<label class="settings-section-title" for="publicProfileHandleInput" style="display:block;margin:10px 0 6px;">Same username to compare (optional)</label>
+<input autocomplete="off" class="theme-search" id="publicProfileHandleInput" maxlength="80" placeholder="e.g. same_handle" spellcheck="false" style="margin:0;" type="text"/>
+<p class="dashboard-footnote" style="margin:6px 0 0;">A “same username” label means the linked URL contains this exact path segment. It is only a lead, not proof that the accounts share an owner.</p>
+<div aria-live="polite" class="dashboard-output" id="publicProfileLinkedStatus" style="margin-top:9px;">Enter a public profile/page you control or are authorized to review. The browser must be allowed to read that page (CORS).</div>
+<div id="publicProfileLinkedResults" style="display:flex;flex-direction:column;gap:8px;margin-top:9px;"></div>
+<p class="dashboard-footnote">The audit reports only explicitly linked public URLs. Same-username matches are leads, not identity proof. It does not harvest dates of birth, infer account creation dates, query private endpoints, or claim to find every account on the internet. Pages that block browser CORS cannot be read by this frontend.</p>
+</section>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+<button class="spikey-send" id="publicProfileSearchBtn" type="button">Generate public searches</button>
+<button class="spikey-close-btn" disabled="" id="publicProfileCopyBtn" type="button">Copy search queries</button>
+<button class="spikey-close-btn" disabled="" id="publicProfileAskAiBtn" type="button">Ask Spikey AI</button>
+<button class="spikey-close-btn" disabled="" id="publicProfileExportJsonBtn" type="button">Export JSON</button>
+<button class="spikey-close-btn" disabled="" id="publicProfileExportMdBtn" type="button">Export MD</button>
+</div>
+<div aria-live="polite" class="dashboard-output" id="publicProfileStatus">Enter a name or username, choose platforms, and confirm authorization.</div>
+<div id="publicProfileResults" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+<div class="ddg-result-card"><p class="ddg-result-snippet" style="margin:0;">No public profile searches generated yet.</p></div>
+</div>
+<p class="dashboard-footnote">Important: this creates public search links for the platforms you choose; it does not probe or verify account existence. Search engines may omit profiles, show stale pages, or return unrelated people. No date of birth or account-creation date is collected, and a username/name match is not proof of identity.</p>
+</section>
+<p class="dashboard-footnote">Email scan limits: browser CORS policy may block some websites; only same-origin public pages successfully returned to this browser can be inspected. A discovered address is not verified as an active mailbox or provider account.</p>
+</div>
+</div>
+</section>
+<!-- Settings Page Overlay -->
+<section aria-label="Settings" class="settings-overlay" id="settingsOverlay">
+<div class="settings-panel">
+<div class="spikey-topbar" style="border-radius:0;">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div>
+<h2 class="spikey-topbar-title">Settings</h2>
+</div>
+<span class="spikey-topbar-badge" id="settingsThemeBadge">Nebula</span>
+</div>
+<div class="spikey-topbar-actions">
+<button class="spikey-close-btn" id="closeSettingsBtn" type="button">Close</button>
+</div>
+</div>
+<div class="settings-body">
+<div>
+<p class="settings-section-title">Void Color · 100+ themes</p>
+<input autocomplete="off" class="theme-search" id="themeSearchInput" placeholder="Search themes by name…" type="search"/>
+<div class="theme-grid-lg" id="themeGridLg"></div>
+</div>
+<div>
+<p class="settings-section-title">Void Camera Mode</p>
+<select class="ai-model-select" id="voidCameraPreset" style="width:100%;padding:10px 12px;">
+<option value="default">Default Offset</option>
+<option value="close">Close Horizon</option>
+<option value="top">Top-Down Accretion</option>
+<option value="drift">Auto-Drift</option>
+</select>
+<p class="ddg-result-snippet" style="font-size:11px;margin-top:7px;">Camera modes keep the original fixed zoom distance and disable accidental wheel/pinch zoom.</p>
+</div>
+<div>
+<p class="settings-section-title">Look modifiers</p>
+<div class="mod-row">
+<label for="modDiskBright">Accretion brightness</label>
+<output id="modDiskBrightOut">1.0</output>
+<input id="modDiskBright" max="2.2" min="0.3" step="0.05" type="range" value="1.0"/>
+</div>
+<div class="mod-row">
+<label for="modFlowSpeed">Disk flow speed</label>
+<output id="modFlowSpeedOut">1.0</output>
+<input id="modFlowSpeed" max="2.5" min="0.1" step="0.05" type="range" value="1.0"/>
+</div>
+<div class="mod-row">
+<label for="modGlow">Horizon glow</label>
+<output id="modGlowOut">1.0</output>
+<input id="modGlow" max="2.5" min="0.2" step="0.05" type="range" value="1.0"/>
+</div>
+<div class="mod-row">
+<label for="modDiskTilt">Disk tilt</label>
+<output id="modDiskTiltOut">1.0</output>
+<input id="modDiskTilt" max="1.6" min="0.4" step="0.05" type="range" value="1.0"/>
+</div>
+<div class="mod-row">
+<label for="modStarDim">Star brightness</label>
+<output id="modStarDimOut">1.0</output>
+<input id="modStarDim" max="2.0" min="0.3" step="0.05" type="range" value="1.0"/>
+</div>
+</div>
+<div style="margin-top:18px;">
+<p class="settings-section-title">Lookup power (OSINT / CSINT)</p>
+<p class="ddg-result-snippet" style="font-size:11px;margin:0 0 10px;">These control timeouts, depth, and sources for domain, IP, CT, RDAP, and web intel. Stored only in this browser.</p>
+<div class="mod-row">
+<label for="setLookupTimeout">Request timeout (ms)</label>
+<output id="setLookupTimeoutOut">8000</output>
+<input id="setLookupTimeout" max="20000" min="3000" step="500" type="range" value="8000"/>
+</div>
+<div class="mod-row">
+<label for="setCtLimit">CT subdomain limit</label>
+<output id="setCtLimitOut">40</output>
+<input id="setCtLimit" max="120" min="10" step="5" type="range" value="40"/>
+</div>
+<div class="mod-row">
+<label for="setChainLimit">Subdomain chain resolve count</label>
+<output id="setChainLimitOut">15</output>
+<input id="setChainLimit" max="40" min="5" step="1" type="range" value="15"/>
+</div>
+<div class="mod-row">
+<label for="setCveLimit">CVE results per search</label>
+<output id="setCveLimitOut">8</output>
+<input id="setCveLimit" max="20" min="3" step="1" type="range" value="8"/>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setUseIpwho" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>IP source: ipwho.is</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setUseIpapi" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>IP source: ipapi.co</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setUseIpApiCom" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>IP source: ip-api.com (HTTP only; auto-skipped on HTTPS)</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setUseGeojs" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>IP source: GeoJS (HTTPS)</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setUseIpinfo" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>IP source: IPinfo public fallback (shared daily quota)</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setUsePtr" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>Resolve reverse DNS (PTR)</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setAutoCaseLog" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>Auto-log CSINT runs to Case File</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setPrefillTarget" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>Prefill tools from locked target</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input id="setAggressiveDns" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>Aggressive DNS (more types / DKIM selectors)</span>
+</label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);">
+<input checked="" id="setSafeHints" style="margin-top:2px;accent-color:var(--accent);" type="checkbox"/>
+<span>Show authorization / scope hints</span>
+</label>
+</div>
+<div style="margin-top:14px;">
+<label class="settings-section-title" for="setDefaultTarget" style="display:block;margin-bottom:6px;">Default investigation target</label>
+<input autocomplete="off" class="theme-search" id="setDefaultTarget" maxlength="120" placeholder="domain, IP, or handle used when inputs are empty" spellcheck="false" style="margin:0;" type="text"/>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+<button class="spikey-close-btn" id="setSaveLookupBtn" type="button">Save lookup settings</button>
+<button class="spikey-close-btn" id="setResetLookupBtn" type="button">Reset to defaults</button>
+<button class="spikey-close-btn" id="setExportCaseBtn" type="button">Export case file</button>
+<button class="spikey-close-btn" id="setClearCaseBtn" type="button">Clear case file</button>
+</div>
+<p class="ddg-result-snippet" id="setLookupStatus" style="font-size:11px;margin:10px 0 0;">Lookup settings load automatically from this browser.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Discord Snowflake Lookup -->
+<section aria-label="Discord Snowflake Lookup" class="settings-overlay" id="snowflakeOverlay">
+<div class="settings-panel" style="width:min(780px,96vw);">
+<div class="spikey-topbar" style="border-radius:0;">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div>
+<h2 class="spikey-topbar-title">Snowflake Decoder</h2>
+</div>
+<span class="spikey-topbar-badge">Profile &amp; ID API</span>
+</div>
+<div class="spikey-topbar-actions">
+<button class="spikey-close-btn" disabled="" id="copyAllSnowflakeBtn" title="Copy all decoded fields and profile info" type="button">Copy All</button>
+<button class="spikey-close-btn" disabled="" id="askSnowflakeAiBtn" type="button">Ask Spikey AI</button>
+<button class="spikey-close-btn" disabled="" id="exportSnowflakeJsonBtn" type="button">Export JSON</button>
+<button class="spikey-close-btn" disabled="" id="exportSnowflakeMdBtn" type="button">Export MD</button>
+<button class="spikey-close-btn" id="toggleSfApiBtn" title="Configure optional Discord Bot Token" type="button">API Token</button>
+<button class="spikey-close-btn" id="closeSnowflakeBtn" type="button">Close</button>
+</div>
+</div>
+<div class="settings-body">
+<div class="sf-api-drawer" id="sfApiDrawer">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+<span class="settings-section-title" style="margin:0;">Optional Discord Bot Token (Direct REST API v10)</span>
+<span id="sfTokenStatus" style="font-size:11px;color:var(--text-dim);">Using zero-config public lookup APIs</span>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<input autocomplete="off" class="ddg-search-input" id="sfBotTokenInput" placeholder="Paste Discord Bot Token (stored locally in your browser)…" spellcheck="false" style="padding:8px 12px;font-size:12.5px;" type="password"/>
+<button class="spikey-send" id="sfSaveTokenBtn" style="padding:8px 14px;font-size:12.5px;" type="button">Save</button>
+<button class="spikey-close-btn" id="sfClearTokenBtn" type="button">Clear</button>
+</div>
+<p class="ddg-result-snippet" style="font-size:11.5px;opacity:0.75;">
+                        Public APIs (Mesalytic, JAPI &amp; Lanyard) resolve most users automatically with no token. Add a Bot Token for 100% direct Discord API v10 resolution.
+                    </p>
+</div>
+<div class="ddg-searchbar-wrap" style="margin:0;border-radius:16px;border:1px solid var(--glass-border);">
+<input autocomplete="off" class="ddg-search-input" id="snowflakeInput" inputmode="numeric" placeholder="Paste Discord user / channel / message ID (or &lt;@id&gt;)…" spellcheck="false" type="text"/>
+<button class="spikey-send" id="snowflakeDecodeBtn" type="button">Decode &amp; Lookup</button>
+</div>
+<p class="settings-section-title" style="margin-top:4px;">Profile &amp; Decoded Fields</p>
+<div id="snowflakeResults" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="ddg-result-card" style="grid-column:1/-1;">
+<p class="ddg-result-snippet" style="margin:0;">Paste any Discord user ID to fetch their avatar, display name, username, badges, and creation timestamp.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Email Verifier Overlay -->
+<section aria-label="Email Verifier" class="settings-overlay" id="emailOverlay">
+<div class="settings-panel" style="width:min(780px,96vw);">
+<div class="spikey-topbar" style="border-radius:0;">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div>
+<h2 class="spikey-topbar-title">Email Verifier</h2>
+</div>
+<span class="spikey-topbar-badge">DNS &amp; Syntax</span>
+</div>
+<div class="spikey-topbar-actions">
+<button class="spikey-close-btn" disabled="" id="copyAllEmailBtn" title="Copy verification report" type="button">Copy Report</button>
+<button class="spikey-close-btn" disabled="" id="askEmailAiBtn" type="button">Ask Spikey AI</button>
+<button class="spikey-close-btn" disabled="" id="exportEmailJsonBtn" type="button">Export JSON</button>
+<button class="spikey-close-btn" disabled="" id="exportEmailMdBtn" type="button">Export MD</button>
+<button class="spikey-close-btn" id="closeEmailBtn" type="button">Close</button>
+</div>
+</div>
+<div class="settings-body">
+<div class="ddg-searchbar-wrap" style="margin:0;border-radius:16px;border:1px solid var(--glass-border);">
+<input autocomplete="off" class="ddg-search-input" id="emailVerifyInput" placeholder="Enter email address to verify (e.g. name@domain.com)…" spellcheck="false" type="email"/>
+<button class="spikey-send" id="emailVerifyBtn" type="button">Verify</button>
+</div>
+<p class="settings-section-title" style="margin-top:4px;">Verification Breakdown</p>
+<div id="emailVerifyResults" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="ddg-result-card" style="grid-column:1/-1;">
+<p class="ddg-result-snippet" style="margin:0;">Enter an email address to validate RFC syntax, detect common domain typos, flag disposable or role-based addresses, and query live DNS A/AAAA, MX, NS, CAA, SPF, DMARC, and common DKIM selector records.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Email Header & IP Tracer Overlay -->
+<section aria-label="Email Header and IP Tracer" class="settings-overlay" id="tracerOverlay">
+<div class="settings-panel" style="width:min(820px,96vw);">
+<div class="spikey-topbar" style="border-radius:0;">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div>
+<h2 class="spikey-topbar-title">Email Header &amp; IP Tracer</h2>
+</div>
+<span class="spikey-topbar-badge">Routing &amp; GeoIP</span>
+</div>
+<div class="spikey-topbar-actions">
+<button class="spikey-close-btn" disabled="" id="copyAllTracerBtn" title="Copy trace report" type="button">Copy Trace</button>
+<button class="spikey-close-btn" disabled="" id="askTracerAiBtn" type="button">Ask Spikey AI</button>
+<button class="spikey-close-btn" disabled="" id="exportTracerJsonBtn" type="button">Export JSON</button>
+<button class="spikey-close-btn" disabled="" id="exportTracerMdBtn" type="button">Export MD</button>
+<button class="spikey-close-btn" id="closeTracerBtn" type="button">Close</button>
+</div>
+</div>
+<div class="settings-body">
+<div style="display:flex;flex-direction:column;gap:8px;">
+<textarea class="ddg-search-input" id="tracerHeaderInput" placeholder="Paste full raw email headers here (Received:, X-Originating-IP:, Authentication-Results:) OR enter a single IPv4/IPv6 address to trace…" rows="5" spellcheck="false" style="resize:vertical;font-family:ui-monospace,monospace;font-size:12px;line-height:1.45;"></textarea>
+<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+<button class="spikey-close-btn" id="tracerSampleBtn" type="button">Load Sample Header</button>
+<button class="spikey-send" id="tracerRunBtn" type="button">Trace Route &amp; IP</button>
+</div>
+</div>
+<p class="settings-section-title" style="margin-top:4px;">Originating IP &amp; Relay Hops</p>
+<div id="tracerResults" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="ddg-result-card" style="grid-column:1/-1;">
+<p class="ddg-result-snippet" style="margin:0;">Paste raw email headers ("Show original" / "View source" in your mail client) to parse public IP clues and relay order. Header fields can be forged or incomplete; parsed hops are not verified attribution.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Dedicated IP Intel & Geo Location Page Overlay -->
+<section aria-label="IP Intelligence and Geolocation" class="settings-overlay" id="ipIntelOverlay">
+<div class="settings-panel" style="width:min(860px,96vw);">
+<div class="spikey-topbar" style="border-radius:0;">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div>
+<h2 class="spikey-topbar-title">IP Intel &amp; Geo Location</h2>
+</div>
+<span class="spikey-topbar-badge">Proxy · VPN · ASN · PTR</span>
+</div>
+<div class="spikey-topbar-actions">
+<button class="spikey-close-btn" disabled="" id="copyAllIpIntelBtn" title="Copy full IP dossier" type="button">Copy All</button>
+<button class="spikey-close-btn" disabled="" id="askIpIntelAiBtn" type="button">Ask Spikey AI</button>
+<button class="spikey-close-btn" disabled="" id="exportIpIntelJsonBtn" type="button">Export JSON</button>
+<button class="spikey-close-btn" disabled="" id="exportIpIntelMdBtn" type="button">Export MD</button>
+<button class="spikey-close-btn" id="closeIpIntelBtn" type="button">Close</button>
+</div>
+</div>
+<div class="settings-body">
+<div class="ddg-searchbar-wrap" style="margin:0;border-radius:16px;border:1px solid var(--glass-border);flex-wrap:wrap;">
+<input autocomplete="off" class="ddg-search-input" id="ipIntelInput" placeholder="Enter IPv4, IPv6, or hostname (e.g. 8.8.8.8, 2606:4700:4700::1111, example.com)…" spellcheck="false" type="text"/>
+<button class="spikey-close-btn" id="ipIntelMyIpBtn" title="Look up your current public IP" type="button">My IP</button>
+<button class="spikey-send" id="ipIntelRunBtn" type="button">Inspect IP</button>
+</div>
+<p class="settings-section-title" style="margin-top:4px;">Complete Network, Geo &amp; Security Dossier</p>
+<div id="ipIntelResults" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="ddg-result-card" style="grid-column:1/-1;">
+<p class="ddg-result-snippet" style="margin:0;">Enter any IPv4, IPv6, or domain name (or click <strong>My IP</strong>) to inspect live map coordinates, VPN/Proxy/Tor/Hosting/Anycast flags, Reverse DNS (PTR), BGP prefix, ASN, ISP, currency, calling code, and timezone.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Public Profile OSINT Overlay -->
+<section aria-label="Public Profile OSINT" class="settings-overlay" id="osintOverlay">
+<div class="settings-panel" style="width:min(900px,96vw);">
+<div class="spikey-topbar" style="border-radius:0;">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div>
+<h2 class="spikey-topbar-title">Deep Exact Profile OSINT</h2>
+</div>
+<span class="spikey-topbar-badge">Exact Extraction · Live APIs · Breach-Free</span>
+</div>
+<div class="spikey-topbar-actions">
+<button class="spikey-close-btn" disabled="" id="copyAllOsintBtn" title="Copy exact public dossier" type="button">Copy All</button>
+<button class="spikey-close-btn" disabled="" id="askOsintAiBtn" type="button">Ask Spikey AI</button>
+<button class="spikey-close-btn" disabled="" id="exportOsintJsonBtn" type="button">Export JSON</button>
+<button class="spikey-close-btn" disabled="" id="exportOsintMdBtn" type="button">Export MD</button>
+<button class="spikey-close-btn" id="closeOsintBtn" type="button">Close</button>
+</div>
+</div>
+<div class="settings-body">
+<div class="ddg-searchbar-wrap" style="margin:0;border-radius:16px;border:1px solid var(--glass-border);flex-wrap:wrap;">
+<input autocomplete="off" class="ddg-search-input" id="osintHandleInput" placeholder="Enter exact handle, email, or profile URL (e.g. builderman, torvalds, @user)…" spellcheck="false" type="text"/>
+<button class="spikey-send" id="osintRunBtn" type="button">Deep Exact Scan</button>
+</div>
+<p class="settings-section-title" style="margin-top:4px;">Exact Extracted Public Intelligence &amp; Cross-Platform Pivot</p>
+<p aria-live="polite" class="api-health-line" id="apiHealthStatus">Public API health: waiting for a scan · results may vary by provider CORS and rate limits.</p>
+<div id="osintResults" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="ddg-result-card" style="grid-column:1/-1;">
+<p class="ddg-result-snippet" style="margin:0;">Checks 19+ public profile APIs and developer communities, including Roblox, GitHub, GitLab, Codeberg, Hugging Face, DEV Community, Reddit, NPM, Chess.com, Lichess, Scratch, Bluesky and Mastodon. API reachability varies by platform CORS and rate limits; a result is a public profile candidate, not proof of shared ownership.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- CSINT Window Overlay -->
+<section aria-label="CSINT" class="ddg-window-overlay" id="ddgWindowOverlay">
+<div class="ddg-window" id="ddgWindow">
+<div class="ddg-titlebar">
+<div class="ddg-title-left">
+<div class="ddg-dots">
+<button class="ddg-dot ddg-dot-close" id="ddgCloseDot" title="Close window" type="button"></button>
+<button class="ddg-dot ddg-dot-min" id="ddgMinDot" title="Minimize to Void" type="button"></button>
+<button class="ddg-dot ddg-dot-max" id="ddgMaxDot" title="Toggle window size" type="button"></button>
+</div>
+<span class="spikey-topbar-title">CSINT</span>
+</div>
+<div class="spikey-topbar-actions">
+<a class="spikey-close-btn" href="https://www.google.com/" id="ddgExternalLink" rel="noopener noreferrer" style="text-decoration:none;" target="_blank">Open Tab ↗</a>
+<button class="spikey-close-btn" id="closeDdgBtn" type="button">Close</button>
+</div>
+</div>
+<form class="ddg-searchbar-wrap" id="ddgSearchForm">
+<input autocomplete="off" class="ddg-search-input" id="ddgSearchInput" placeholder="CSINT: domain, IP, CVE-ID, or web query…" type="text"/>
+<button class="spikey-send" type="submit">Search</button>
+</form>
+<div id="csintQuickBar" style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px;border-bottom:1px solid rgba(233,213,255,.14);background:rgba(12,4,24,.28);">
+<button class="spikey-close-btn" id="csintDnsBtn" title="Public DNS + Certificate Transparency" type="button">DNS + CT</button>
+<button class="spikey-close-btn" id="csintRdapBtn" title="RDAP / public registration data" type="button">RDAP</button>
+<button class="spikey-close-btn" id="csintHttpBtn" title="HTTP surface / headers" type="button">HTTP Surface</button>
+<button class="spikey-close-btn" id="csintCveBtn" title="NIST NVD CVE search" type="button">CVE / NVD</button>
+<button class="spikey-close-btn" id="csintIpBtn" title="IP geo / ASN / VPN flags" type="button">IP Intel</button>
+<button class="spikey-close-btn" id="csintChainBtn" title="CT subdomains → resolve → IP" type="button">Subdomain Chain</button>
+<button class="spikey-close-btn" id="csintOsintBtn" title="Public profile OSINT" type="button">Profile OSINT</button>
+<button class="spikey-close-btn" id="csintEmailBtn" title="Email DNS verification" type="button">Email DNS</button>
+<button class="spikey-close-btn" id="csintLockBtn" title="Lock current target for all tools" type="button">Lock Target</button>
+<button class="spikey-close-btn" id="csintCaseBtn" title="Show investigation case file" type="button">Case File</button>
+<button class="spikey-close-btn" id="csintGoogleBtn" title="Open this query on Google in a new tab" type="button">Google</button>
+<span style="flex:1"></span>
+<span id="csintTargetPill" style="font-size:10px;color:#e9d5ff;align-self:center;padding:4px 9px;border-radius:999px;border:1px solid rgba(233,213,255,.22);background:rgba(168,85,247,.12);">Target: none</span>
+</div>
+<div class="ddg-native-results" id="csintOpsOutput" style="max-height:42%;border-bottom:1px solid rgba(233,213,255,.12);display:none;"></div>
+<div class="ddg-results-area" id="ddgResultsArea">
+<div class="ddg-native-results" id="ddgNativeResults"></div>
+<div class="nebula-site-intel" hidden="" id="nebulaSiteIntelView">
+<section class="nebula-site-pane">
+<div class="nebula-site-toolbar">
+<button class="spikey-close-btn" id="nebulaBackResultsBtn" type="button">← Results</button>
+<span class="nebula-site-title" id="nebulaSiteTitle">Public site preview</span>
+<button class="spikey-close-btn" id="nebulaReloadSiteBtn" type="button">Reload</button>
+</div>
+<div class="nebula-site-url" id="nebulaSiteUrl"></div>
+<iframe id="nebulaSiteFrame" loading="eager" referrerpolicy="no-referrer" title="Public website preview"></iframe>
+<div class="nebula-site-fallback">Some websites block embedding. When the preview is blank or blocked, use <strong>Open Tab ↗</strong> to view the original site. Spikey's notes will explain whether the page itself was readable.</div>
+</section>
+<aside class="nebula-ai-pane">
+<div class="nebula-ai-pane-head">
+<span class="mini-orb"></span>
+<strong>Spikey AI Thoughts</strong>
+</div>
+<div aria-live="polite" class="nebula-ai-thoughts" id="nebulaAiThoughts">Open a result to get a summary, notable signals, uncertainties, and safe next steps.</div>
+<div class="nebula-ai-pane-actions">
+<button class="spikey-close-btn" id="nebulaAnalyzeAgainBtn" type="button">Analyze Again</button>
+<button class="spikey-close-btn" id="nebulaContinueChatBtn" type="button">Continue in Spikey AI</button>
+</div>
+</aside>
+</div>
+</div>
+<div class="ddg-frame-notice">
+<span id="ddgModeStatus">CSINT · public cyber intel · DNS · CT · CVE · IP · web</span>
+</div>
+</div>
+</section>
+<!-- Full-Page Purple/Clear Liquid Glass Spikey AI Overlay -->
+<section aria-label="Spikey AI Workspace" class="spikey-overlay" id="spikeyOverlay">
+<div class="spikey-workspace">
+<div class="spikey-topbar">
+<div class="spikey-topbar-left">
+<div class="orb-badge"></div>
+<div>
+<h2 class="spikey-topbar-title">Spikey AI — K1ng Sp1k3y's Void</h2>
+</div>
+<span class="spikey-topbar-badge">Powered by Puter.js</span>
+<span aria-live="polite" class="spikey-ai-status" id="spikeyAiStatus" role="status">Checking AI…</span>
+</div>
+<div class="spikey-topbar-actions">
+<select aria-label="Saved chat sessions" class="session-select" id="chatSessionSelect" title="Saved chat sessions"></select>
+<button class="spikey-close-btn" id="newChatBtn" title="Start a new saved chat" type="button">New Chat</button>
+<select aria-label="Model preset" class="session-select" id="aiPresetSelect" title="Pick an AI style">
+<option value="fast">⚡ Fast</option>
+<option value="balanced">✦ Balanced</option>
+<option value="reasoning">🧠 Reasoning</option>
+<option value="coding">⌘ Coding</option>
+<option value="creative">🎨 Creative</option>
+<option value="vision">◉ Vision</option>
+</select>
+<select aria-label="AI response speed" class="session-select ai-speed-select" id="aiServiceSpeedSelect" title="Faster service may cost more; unavailable speeds fall back automatically.">
+<option value="standard">Standard speed</option>
+<option value="fast">Fast response</option>
+<option value="ultrafast">Ultra-fast · may cost more</option>
+</select>
+<select class="ai-model-select" id="fullModelSelect" title="Choose an AI model">
+<option value="gpt-5.4-nano">GPT-5.4 Nano · default</option>
+<option value="gpt-4o">GPT-4o</option>
+<option value="gpt-4o-mini">GPT-4o Mini (Fast)</option>
+<option value="claude-3-5-sonnet">Claude 3.5 Sonnet</option>
+<option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+<option value="deepseek-chat">DeepSeek Chat</option>
+<option value="meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo">Llama 3.1 70B</option>
+<option value="mistral-large-latest">Mistral Large</option>
+</select>
+<span class="spikey-topbar-badge ai-model-count" id="aiModelCount">Loading models…</span>
+<button class="spikey-close-btn" id="refreshAiModelsBtn" style="padding:7px 10px;font-size:11px;" title="Refresh available AI models" type="button">↻ Models</button>
+<button class="spikey-send" id="puterSignInBtn" style="padding:7px 13px;font-size:12px;" title="Connect your Puter account" type="button">Connect Puter</button>
+<button class="spikey-close-btn" id="clearChatBtn" title="Clear conversation" type="button">Clear</button>
+<button class="spikey-close-btn" id="minimizeSpikeyBtn" title="Dock to bottom-right corner" type="button">Mini Box</button>
+<button class="spikey-close-btn" id="closeSpikeyBtn" type="button">Back to Void</button>
+</div>
+</div>
+<div class="spikey-messages" id="spikeyMessages">
+<div class="msg-bubble msg-ai">Welcome to K1ng Sp1k3y's Void! Switch AI models anytime above, dock me into the bottom-right mini box while viewing the black hole, or upload files, folders, .txt documents, and images!</div>
+</div>
+<div class="spikey-composer-wrap">
+<div class="attachment-preview-bar" id="attachmentPreviewBar"></div>
+<div class="quick-prompts">
+<button class="quick-pill" data-prompt="Summarize the uploaded files clearly." type="button">Summarize Files</button>
+<button class="quick-pill" data-prompt="Explain how black hole gravitational lensing works." type="button">Explain Black Hole</button>
+<button class="quick-pill" data-prompt="Review my code and suggest improvements." type="button">Review Code</button>
+</div>
+<div class="upload-toolbar">
+<button class="upload-btn" id="btnUploadFiles" type="button">
+<svg viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+<span>Files</span>
+</button>
+<button class="upload-btn" id="btnUploadFolder" type="button">
+<svg viewbox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+<span>Folder</span>
+</button>
+<button class="upload-btn" id="btnUploadTxt" type="button">
+<svg viewbox="0 0 24 24"><line x1="17" x2="3" y1="10" y2="10"></line><line x1="21" x2="3" y1="6" y2="6"></line><line x1="21" x2="3" y1="14" y2="14"></line><line x1="17" x2="3" y1="18" y2="18"></line></svg>
+<span>.TXT</span>
+</button>
+<button class="upload-btn" id="btnUploadImgs" type="button">
+<svg viewbox="0 0 24 24"><rect height="18" rx="2" ry="2" width="18" x="3" y="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+<span>Images</span>
+</button>
+<button class="upload-btn screen-share-btn" id="btnShareScreen" type="button" title="Capture one screen image after browser permission; no recording">
+<svg viewbox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M8 10l2.5 2.5L16 7"></path></svg>
+<span>Share Screen</span>
+</button>
+<!-- Hidden File Inputs -->
+<input hidden="" id="inputFiles" multiple="" type="file"/>
+<input directory="" hidden="" id="inputFolder" multiple="" type="file" webkitdirectory=""/>
+<input accept=".txt,text/plain,.md,.csv,.json,.log" hidden="" id="inputTxt" multiple="" type="file"/>
+<input accept="image/*" hidden="" id="inputImgs" multiple="" type="file"/>
+</div>
+<form class="spikey-form" id="spikeyForm">
+<input autocomplete="off" class="spikey-input" id="spikeyInput" placeholder="Ask Spikey AI or drop files, folders, .txt &amp; images here..." type="text"/>
+<button class="spikey-send" type="submit">Send</button>
+</form>
+</div>
+</div>
+</section>
+<!-- Compact Floating Mini Box in Bottom-Right Corner -->
+<aside aria-label="Spikey AI Mini Box" class="mini-ai-box" id="miniAiBox">
+<div class="mini-ai-header" id="miniAiHeader">
+<div class="mini-ai-title-wrap">
+<div class="mini-orb"></div>
+<span class="mini-ai-title">Spikey AI</span>
+</div>
+<div class="mini-ai-btns">
+<button class="mini-icon-btn" id="miniExpandBtn" title="Expand to full page" type="button">Expand</button>
+<button class="mini-icon-btn" id="miniToggleBtn" title="Collapse or expand mini box" type="button">−</button>
+</div>
+</div>
+<div class="mini-ai-body">
+<div class="mini-ai-controls">
+<select class="ai-model-select" id="miniModelSelect" title="Switch AI Model">
+<option value="gpt-5.4-nano">GPT-5.4 Nano</option>
+<option value="gpt-4o">GPT-4o</option>
+<option value="gpt-4o-mini">GPT-4o Mini</option>
+<option value="claude-3-5-sonnet">Claude 3.5 Sonnet</option>
+<option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+<option value="deepseek-chat">DeepSeek</option>
+<option value="meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo">Llama 3.1 70B</option>
+<option value="mistral-large-latest">Mistral Large</option>
+</select>
+<button class="mini-icon-btn" id="miniAttachBtn" title="Attach file or image" type="button">+ File</button>
+</div>
+<div class="mini-messages" id="miniMessages">
+<div class="msg-bubble msg-ai">Quick Void Assistant ready · powered by Puter.js. Switch models or expand anytime!</div>
+</div>
+<form class="mini-form" id="miniForm">
+<input autocomplete="off" class="mini-input" id="miniInput" placeholder="Quick ask Spikey AI..." type="text"/>
+<button class="mini-send" type="submit">Go</button>
+</form>
+</div>
+</aside>
+<div aria-label="Command palette" aria-modal="true" class="command-palette" id="commandPalette" role="dialog">
+<div class="command-palette-panel">
+<input autocomplete="off" class="command-palette-input" id="commandPaletteInput" placeholder="Jump to a tool or search themes… (Esc to close)" type="text"/>
+<div class="command-palette-list" id="commandPaletteList"></div>
+<div class="command-palette-hint">Ctrl / Cmd + K to open · ↑ ↓ to navigate · Enter to select</div>
+</div>
+</div>
+<script src="./main.js" type="module"></script>
+</body>
+</html>
